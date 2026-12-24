@@ -27,11 +27,12 @@ jobs:
           print(f"Verified upstream sdist SHA-256: {actual}")
           PY
 
-      - name: Link local tap into Homebrew
+      - name: Link and trust local tap in Homebrew
         run: |
           TAP_DIR="$(brew --repository)/Library/Taps/oilpriceapi/homebrew-tap"
           mkdir -p "$(dirname "$TAP_DIR")"
           ln -s "$GITHUB_WORKSPACE" "$TAP_DIR"
+          brew trust oilpriceapi/tap
 
       - name: Run brew style and audit
         run: |
