@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  formula-audit-and-test:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ruby syntax check
+        run: ruby -c Formula/oilpriceapi.rb
+
+      - name: Verify primary PyPI SHA-256 matches upstream release
+        run: |
+          python3 - <<'PY'
+          import hashlib, re, urllib.request
+          formula = open("Formula/oilpriceapi.rb").read()
+          url = re.search(r'^\s+url\s+"([^"]+)"', formula, re.M).group(1)
+          expected = re.search(r'^\s+sha256\s+"([0-9a-f]{64})"', formula, re.M).group(1)
+          actual = hashlib.sha256(urllib.request.urlopen(url).read()).hexdigest()
+          assert actual == expected, f"SHA-256 mismatch: {actual} != {expected}"
+          print(f"Verified upstream sdist SHA-256: {actual}")
+          PY
+
+      - name: Link local tap into Homebrew
+        run: |
+          TAP_DIR="$(brew --repository)/Library/Taps/oilpriceapi/homebrew-tap"
+          mkdir -p "$(dirname "$TAP_DIR")"
+          ln -s "$GITHUB_WORKSPACE" "$TAP_DIR"
+
+      - name: Run brew style and audit
+        run: |
+          brew style oilpriceapi/tap/oilpriceapi
+          brew audit --formula oilpriceapi/tap/oilpriceapi
+
+      - name: Install and test oilpriceapi formula
+        run: |
+          brew install --build-from-source oilpriceapi/tap/oilpriceapi
+          brew test oilpriceapi/tap/oilpriceapi
+          oilprice --version
+          oilpriceapi --version
