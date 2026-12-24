@@ -3,8 +3,8 @@ class Oilpriceapi < Formula
 
   desc "Official CLI for source-timestamped OilPriceAPI energy & commodity prices"
   homepage "https://www.oilpriceapi.com"
-  url "https://files.pythonhosted.org/packages/4d/1b/2ae3d4aa5f8ebd6606f630f5e8c1f57ca94f4b6e71ddbf1a70e22137e73c/oilpriceapi-1.20.1.tar.gz"
-  sha256 "4bbc8fe30e7327739773121c4a9b5e8cea105609edb7dcf75982fb1d1b587888"
+  url "https://files.pythonhosted.org/packages/6e/be/0b39dced951ac1f3981ea80b2d0e4f214da44c20f0b43ae62226939010df/oilpriceapi-1.21.1.tar.gz"
+  sha256 "bb4a14a6ac73ff12e12298cbf984d7b05f0a34691106d155b2c4b70d0c8c679f"
   license "MIT"
 
   depends_on "certifi"
